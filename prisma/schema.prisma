@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Course {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  topics    Topic[]
+}
+
+model Topic {
+  id        String   @id @default(cuid())
+  name      String
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  videos    Video[]
+  summaries Summary[]
+  questions Question[]
+
+  @@index([courseId])
+}
+
+model Video {
+  id         String   @id @default(cuid())
+  title      String
+  topicId    String
+  topic      Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  filePath   String
+  mimeType   String
+  size       Int
+  createdAt  DateTime @default(now())
+
+  highlights VideoHighlight[]
+
+  @@index([topicId])
+}
+
+model VideoHighlight {
+  id            String   @id @default(cuid())
+  videoId       String
+  video         Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  timestampSec  Float
+  note          String
+  createdAt     DateTime @default(now())
+
+  @@index([videoId])
+}
+
+model Summary {
+  id         String   @id @default(cuid())
+  title      String
+  topicId    String
+  topic      Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  fileName   String?
+  filePath   String?
+  createdAt  DateTime @default(now())
+
+  blocks     SummaryBlock[]
+
+  @@index([topicId])
+}
+
+model SummaryBlock {
+  id        String  @id @default(cuid())
+  summaryId String
+  summary   Summary @relation(fields: [summaryId], references: [id], onDelete: Cascade)
+  order     Int
+  content   String
+  isKey     Boolean @default(false)
+
+  @@index([summaryId])
+}
+
+model Question {
+  id         String   @id @default(cuid())
+  topicId    String
+  topic      Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  text       String
+  answer     String
+  difficulty String
+  source     String?
+  imagePath  String?
+  createdAt  DateTime @default(now())
+
+  @@index([topicId])
+}
+
+model PracticeExam {
+  id          String   @id @default(cuid())
+  title       String
+  courseId    String
+  questionIds String
+  createdAt   DateTime @default(now())
+}
