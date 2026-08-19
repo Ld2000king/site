@@ -13,6 +13,7 @@ model Course {
   name      String
   createdAt DateTime @default(now())
   topics    Topic[]
+  pastExams PastExam[]
 }
 
 model Topic {
@@ -98,6 +99,47 @@ model PracticeExam {
   id          String   @id @default(cuid())
   title       String
   courseId    String
+  questionIds String
+  createdAt   DateTime @default(now())
+}
+
+// A real past exam paper the user uploaded, with its own numbered questions
+// (question 1, question 2, ...), used as source material for "exam mode".
+model PastExam {
+  id        String   @id @default(cuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title     String
+  year      Int?
+  session   String?
+  semester  String?
+  createdAt DateTime @default(now())
+
+  questions PastExamQuestion[]
+
+  @@index([courseId])
+}
+
+model PastExamQuestion {
+  id         String   @id @default(cuid())
+  pastExamId String
+  pastExam   PastExam @relation(fields: [pastExamId], references: [id], onDelete: Cascade)
+  number     Int
+  text       String
+  answer     String?
+  imagePath  String?
+  createdAt  DateTime @default(now())
+
+  @@index([pastExamId])
+  @@index([pastExamId, number])
+}
+
+// A generated "exam mode" paper: one question per number-slot, each drawn
+// at random from a different past exam, mimicking a real exam's structure.
+model ExamModePaper {
+  id          String   @id @default(cuid())
+  courseId    String
+  title       String
   questionIds String
   createdAt   DateTime @default(now())
 }

@@ -30,7 +30,15 @@ export default async function CoursePage({
         <Link href="/" className="text-sm text-indigo-600 hover:underline">
           → כל הקורסים
         </Link>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">{course.name}</h1>
+        <div className="mt-2 flex items-center justify-between">
+          <h1 className="text-2xl font-bold text-slate-900">{course.name}</h1>
+          <Link
+            href={`/courses/${course.id}/past-exams`}
+            className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-900"
+          >
+            מבחני עבר ומצב בחינה
+          </Link>
+        </div>
       </div>
 
       <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
