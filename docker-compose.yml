@@ -1,0 +1,18 @@
+services:
+  site:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "file:/data/db/dev.db"
+      SITE_PASSWORD: ${SITE_PASSWORD:?set SITE_PASSWORD in .env}
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - db:/data/db
+      - uploads:/data/uploads
+    restart: unless-stopped
+
+volumes:
+  db:
+  uploads:
